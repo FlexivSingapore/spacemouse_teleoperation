@@ -148,46 +148,6 @@ void MainWindow::update()
       robot_ptr_->SwitchMode(flexiv::rdk::Mode::NRT_PRIMITIVE_EXECUTION);
       state_machine_ = SM_TELEOP_CALIFORCESENSOR;
 
-      on_get_lockx_button_checked();
-      on_get_locky_button_checked();
-      on_get_lockz_button_checked();
-      on_get_lockrx_button_checked();
-      on_get_lockry_button_checked();
-      on_get_lockrz_button_checked();
-      on_spacemouse_rbutton_selected();
-      on_omega3_rbutton_selected();
-      
-      // Lock Axis settings
-      // =============================================================================
-      lock_status = "Lock Status: ";
-      
-      if (lock_x) {
-        lock_status.append("X Locked, "); 
-      }
-      if (lock_y) {
-        lock_status.append("Y Locked, ");
-      }
-      if (lock_z) {
-        lock_status.append("Z Locked, ");
-      }
-      if (lock_rx) {
-        lock_status.append("RX Locked, ");
-      }
-      if (lock_ry) {
-        lock_status.append("RY Locked, ");
-      }
-      if (lock_rz) {
-        lock_status.append("RZ Locked, ");
-      }
-
-      ui_->testlabel->setText(lock_status);
-
-      if (selected_device_type == 0) {
-        ui_->testlabel1->setText("Selected Control Device: SpaceMouse");
-      } else if (selected_device_type == 1) {
-        ui_->testlabel1->setText("Selected Control Device: Omega3");
-      }
-
       spdlog::info("Moving to state SM_TELEOP_CALIFORCESENSOR");
       break;
     }
@@ -273,15 +233,6 @@ void MainWindow::update()
 
       state_machine_ = SM_TELEOP;
       spdlog::info("Starting teleoperation");
-      spdlog::info("Number of Devices: {}", device_count_);
-      spdlog::info("Device Model: {}", device_info_.m_modelName);
-
-      // Record Current Device Pose if user selected Omega3 button
-      if (selected_device_type == 1) {
-        // Omega3 records current device position
-        device_->getPosition(teleoperation_omega3_recorded_pose_.pos);
-        device_->getRotation(teleoperation_omega3_recorded_pose_.rot);
-      }
 
       // Setup thread for teleoperation
       thread_teleoperation_
@@ -312,12 +263,6 @@ void MainWindow::update()
     case SM_MOVEHOME_INIT: {
       // Set operation mode to plan execution mode
       robot_ptr_->SwitchMode(flexiv::rdk::Mode::NRT_PLAN_EXECUTION);
-
-      if (elbow_config == 1 || elbow_config == 3) {
-        spdlog::error("Invalid elbow configuration");
-        state_machine_ = SM_MOVEHOME_EXIT;
-        break;
-      } 
 
       // Robot run free drive
       try {
@@ -355,12 +300,6 @@ void MainWindow::update()
        // Set operation mode to plan execution mode
       robot_ptr_->SwitchMode(flexiv::rdk::Mode::NRT_PLAN_EXECUTION);
 
-      if (elbow_config == 1 || elbow_config == 3) {
-          spdlog::error("Invalid elbow configuration");
-          state_machine_ = SM_MOVEPOSE_EXIT;
-          break;
-      } 
-
       // Robot run free drive
       try {
         robot_ptr_->ExecutePlan(ui_->pose1_plan_name_lineEdit->text().toStdString());
@@ -387,52 +326,6 @@ void MainWindow::update()
       ui_->set_move_home_button->setEnabled(true);
       ui_->set_move_pose_1_button->setEnabled(true);
       ui_->set_teleoperation_button->setEnabled(true);
-
-      // Set operation mode to Idle
-      robot_ptr_->SwitchMode(flexiv::rdk::Mode::IDLE);
-      state_machine_ = SM_IDLE;
-      break;
-    }
-
-    case SM_MOVEELBOW_INIT: {
-      // Set operation mode to plan execution mode
-      robot_ptr_->SwitchMode(flexiv::rdk::Mode::NRT_PLAN_EXECUTION);
-
-      // Robot run elbow motion 
-      try {
-        if (elbow_config == 1) {
-          robot_ptr_->ExecutePlan(ui_->elbow1_plan_name_lineEdit->text().toStdString());
-        } else if (elbow_config == 2) {
-          robot_ptr_->ExecutePlan(ui_->elbow2_plan_name_lineEdit->text().toStdString());
-        } else if (elbow_config == 3) {
-          robot_ptr_->ExecutePlan(ui_->elbow3_plan_name_lineEdit->text().toStdString());
-        } else {
-          spdlog::error("Invalid elbow configuration");
-        }
-      } catch (const std::exception& e) {
-        spdlog::error(e.what());
-      }
-
-      state_machine_ = SM_MOVEELBOW_RUNPLAN_WAITFORFINISH;
-      break;
-    }
-
-    case SM_MOVEELBOW_RUNPLAN_WAITFORFINISH: {
-      if (!robot_ptr_->busy()) {
-        state_machine_ = SM_MOVEELBOW_EXIT;
-      }
-      break;
-    }
-
-    case SM_MOVEELBOW_EXIT: {
-      ui_->set_idle_button->setEnabled(false);
-      ui_->set_freedrive_button->setEnabled(true);
-      ui_->set_teleoperation_button->setEnabled(true);
-      ui_->set_move_elbow_1_button->setEnabled(true);
-      ui_->set_move_elbow_2_button->setEnabled(true);
-      ui_->set_move_elbow_3_button->setEnabled(true);
-      ui_->set_move_home_button->setEnabled(true);
-      ui_->set_move_pose_1_button->setEnabled(true);
 
       // Set operation mode to Idle
       robot_ptr_->SwitchMode(flexiv::rdk::Mode::IDLE);
@@ -515,7 +408,6 @@ void MainWindow::on_set_idle_button_clicked()
     ui_->set_move_home_button->setEnabled(true);
     ui_->set_move_pose_1_button->setEnabled(true);
     ui_->set_teleoperation_button->setEnabled(true);
-    ui_->testlabel->setText("Lock Status: ");
   }
 }
 
@@ -571,125 +463,6 @@ void MainWindow::on_set_teleoperation_button_clicked()
     } else {
       spdlog::error("No haptic device available. Unable to run teleoperation");
     }
-  }
-}
-
-void MainWindow::on_get_lockx_button_checked()
-{
-  if (ui_->get_lockx_button->isChecked()) {
-    lock_x = true;
-  } else {
-    lock_x = false;
-  }
-}
-
-void MainWindow::on_get_locky_button_checked()
-{
-  if (ui_->get_locky_button->isChecked()) {
-    lock_y = true;
-  } else {
-    lock_y = false;
-  }
-}
-
-void MainWindow::on_get_lockz_button_checked()
-{
-  if (ui_->get_lockz_button->isChecked()) {
-    lock_z = true;
-  } else {
-    lock_z = false;
-  }
-}
-
-void MainWindow::on_get_lockrx_button_checked()
-{
-  if (ui_->get_lockrx_button->isChecked()) {
-    lock_rx = true;
-  } else {
-    lock_rx = false;
-  }
-}
-
-void MainWindow::on_get_lockry_button_checked()
-{
-  if (ui_->get_lockry_button->isChecked()) {
-    lock_ry = true;
-  } else {
-    lock_ry = false;
-  }
-}
-
-void MainWindow::on_get_lockrz_button_checked()
-{
-  if (ui_->get_lockrz_button->isChecked()) {
-    lock_rz = true;
-  } else {
-    lock_rz = false;
-  }
-}
-
-void MainWindow::on_set_move_elbow_1_button_clicked()
-{
-  if (state_machine_ == SM_IDLE) {
-    elbow_config = 1;
-    state_machine_ = SM_MOVEELBOW_INIT;
-
-    ui_->set_idle_button->setEnabled(false);
-    ui_->set_freedrive_button->setEnabled(false);
-    ui_->set_move_home_button->setEnabled(false);
-    ui_->set_move_pose_1_button->setEnabled(false);
-    ui_->set_teleoperation_button->setEnabled(false);
-    ui_->set_move_elbow_1_button->setEnabled(false);
-    ui_->set_move_elbow_2_button->setEnabled(false);
-    ui_->set_move_elbow_3_button->setEnabled(false);
-  }
-}
-
-void MainWindow::on_set_move_elbow_2_button_clicked()
-{
-  if (state_machine_ == SM_IDLE) {
-    elbow_config = 2;
-    state_machine_ = SM_MOVEELBOW_INIT;
-
-    ui_->set_idle_button->setEnabled(false);
-    ui_->set_freedrive_button->setEnabled(false);
-    ui_->set_move_home_button->setEnabled(false);
-    ui_->set_move_pose_1_button->setEnabled(false);
-    ui_->set_teleoperation_button->setEnabled(false);
-    ui_->set_move_elbow_1_button->setEnabled(false);
-    ui_->set_move_elbow_2_button->setEnabled(false);
-    ui_->set_move_elbow_3_button->setEnabled(false);
-  }
-}
-
-void MainWindow::on_set_move_elbow_3_button_clicked()
-{
-  if (state_machine_ == SM_IDLE) {
-    elbow_config = 3;
-    state_machine_ = SM_MOVEELBOW_INIT;
-
-    ui_->set_idle_button->setEnabled(false);
-    ui_->set_freedrive_button->setEnabled(false);
-    ui_->set_move_home_button->setEnabled(false);
-    ui_->set_move_pose_1_button->setEnabled(false);
-    ui_->set_teleoperation_button->setEnabled(false);
-    ui_->set_move_elbow_1_button->setEnabled(false);
-    ui_->set_move_elbow_2_button->setEnabled(false);
-    ui_->set_move_elbow_3_button->setEnabled(false);
-  }
-}
-
-void MainWindow::on_spacemouse_rbutton_selected()
-{
-  if (ui_->spacemouse_rbutton_selected->isChecked()) {
-    selected_device_type = 0;
-  }
-}
-
-void MainWindow::on_omega3_rbutton_selected()
-{
-    if (ui_->omega3_rbutton_selected->isChecked()) {
-    selected_device_type = 1;
   }
 }
 
@@ -809,7 +582,6 @@ void MainWindow::RunTeleoperation()
 
     Eigen::Vector3d force_in_base(robot_states.ext_wrench_in_world[0],
         robot_states.ext_wrench_in_world[1], robot_states.ext_wrench_in_world[2]);
-
     display_force_norm_ = force_in_base.norm();
 
     double percentage_force_max = force_in_base.norm() / kDisplayForceMaxValue * 100;
@@ -821,7 +593,7 @@ void MainWindow::RunTeleoperation()
     // ==================================
     // Haptic device input
     // ==================================
-      // Read input from haptic device
+    // Read input from haptic device
     device_->getPosition(device_pose_.pos);
     device_->getRotation(device_pose_.rot);
     device_->getLinearVelocity(device_velocity_.head(k_cartPositionDofs));
@@ -834,28 +606,6 @@ void MainWindow::RunTeleoperation()
 
     auto linear_velocity_filtered = device_velocity_filtered_.head(k_cartPositionDofs);
     auto angular_velocity_filtered = device_velocity_filtered_.tail(k_cartOrientationDofs);
-
-    //=============================
-    // Lock axis if needed
-    //=============================
-      if (lock_x) {
-        linear_velocity_filtered[0] = 0.0; 
-      }
-      if (lock_y) {
-        linear_velocity_filtered[1] = 0.0; 
-      }
-      if (lock_z) {
-        linear_velocity_filtered[2] = 0.0; 
-      }
-      if (lock_rx) {
-        angular_velocity_filtered[0] = 0.0;
-      }
-      if (lock_ry) {
-        angular_velocity_filtered[1] = 0.0;
-      }
-      if (lock_rz) {
-        angular_velocity_filtered[2] = 0.0;
-      }
 
     // ============================
     // Limit velocity due to force
@@ -892,69 +642,59 @@ void MainWindow::RunTeleoperation()
     // Integrate linear velocity
     // ============================
     // Integrate linear velocity to get new TCP position
-    if (selected_device_type == 0) {
-      teleoperation_offset_pose.pos.x() += linear_velocity_filtered(0) * k_loopPeriod * -1.0
-                                          * kTranslationalDefaultScalingFactor
-                                          * translational_scaling_;
-      teleoperation_offset_pose.pos.y() += linear_velocity_filtered(1) * k_loopPeriod * -1.0
-                                          * kRotationalDefaultScalingFactor * translational_scaling_;
-      teleoperation_offset_pose.pos.z()
-          += linear_velocity_filtered(2) * k_loopPeriod * 0.1 * translational_scaling_;
+    teleoperation_offset_pose.pos.x() += linear_velocity_filtered(0) * k_loopPeriod * -1.0
+                                         * kTranslationalDefaultScalingFactor
+                                         * translational_scaling_;
+    teleoperation_offset_pose.pos.y() += linear_velocity_filtered(1) * k_loopPeriod * -1.0
+                                         * kRotationalDefaultScalingFactor * translational_scaling_;
+    teleoperation_offset_pose.pos.z()
+        += linear_velocity_filtered(2) * k_loopPeriod * 0.1 * translational_scaling_;
 
-      // Limit slave Tcp pose offset to within a bound
-      if (teleoperation_offset_pose.pos.x() >= teleoperation_offset_max_.x()) {
-        teleoperation_offset_pose.pos.x() = teleoperation_offset_max_.x();
-      } else if (teleoperation_offset_pose.pos.x() <= teleoperation_offset_min_.x()) {
-        teleoperation_offset_pose.pos.x() = teleoperation_offset_min_.x();
-      }
+    // Limit slave Tcp pose offset to within a bound
+    if (teleoperation_offset_pose.pos.x() >= teleoperation_offset_max_.x()) {
+      teleoperation_offset_pose.pos.x() = teleoperation_offset_max_.x();
+    } else if (teleoperation_offset_pose.pos.x() <= teleoperation_offset_min_.x()) {
+      teleoperation_offset_pose.pos.x() = teleoperation_offset_min_.x();
+    }
 
-      if (teleoperation_offset_pose.pos.y() >= teleoperation_offset_max_.y()) {
-        teleoperation_offset_pose.pos.y() = teleoperation_offset_max_.y();
-      } else if (teleoperation_offset_pose.pos.y() <= teleoperation_offset_min_.y()) {
-        teleoperation_offset_pose.pos.y() = teleoperation_offset_min_.y();
-      }
+    if (teleoperation_offset_pose.pos.y() >= teleoperation_offset_max_.y()) {
+      teleoperation_offset_pose.pos.y() = teleoperation_offset_max_.y();
+    } else if (teleoperation_offset_pose.pos.y() <= teleoperation_offset_min_.y()) {
+      teleoperation_offset_pose.pos.y() = teleoperation_offset_min_.y();
+    }
 
-      if (teleoperation_offset_pose.pos.z() >= teleoperation_offset_max_.z()) {
-        teleoperation_offset_pose.pos.z() = teleoperation_offset_max_.z();
-      } else if (teleoperation_offset_pose.pos.z() <= teleoperation_offset_min_.z()) {
-        teleoperation_offset_pose.pos.z() = teleoperation_offset_min_.z();
-      }
-    } else if (selected_device_type == 1) {
-      // For Omega3, we treat the device position as the teleoperation offset directly
-      teleoperation_offset_pose.pos = device_pose_.pos - teleoperation_omega3_recorded_pose_.pos;
+    if (teleoperation_offset_pose.pos.z() >= teleoperation_offset_max_.z()) {
+      teleoperation_offset_pose.pos.z() = teleoperation_offset_max_.z();
+    } else if (teleoperation_offset_pose.pos.z() <= teleoperation_offset_min_.z()) {
+      teleoperation_offset_pose.pos.z() = teleoperation_offset_min_.z();
     }
 
     // ============================
     // Integrate angular velocity
     // ============================
     // Integrate angular velocity to get new TCP orientation
-    if (selected_device_type == 0) {
-      Eigen::AngleAxisd angle_axis;
-      double angular_velocity_norm = angular_velocity_filtered.norm();
-      if (angular_velocity_norm <= k_epsilon) {
-        angle_axis.angle() = 0;
-        angle_axis.axis() = {0, 0, 1};
-      } else {
-        angle_axis.angle() = angular_velocity_norm * k_loopPeriod * 0.1 * rotational_scaling_;
-        Eigen::Vector3d axis = angular_velocity_filtered / angular_velocity_norm;
-        angle_axis.axis().x() = axis.x() * -1.0;
-        angle_axis.axis().y() = axis.y() * -1.0;
-        angle_axis.axis().z() = axis.z();
-      }
-      teleoperation_offset_pose.rot = angle_axis.toRotationMatrix() * teleoperation_offset_pose.rot;
-
-      // Limit slave rotation
-      Eigen::AngleAxisd slave_rotation_angle_axis;
-      slave_rotation_angle_axis.fromRotationMatrix(teleoperation_offset_pose.rot);
-
-      if (slave_rotation_angle_axis.angle() >= M_PI / 4) {
-        slave_rotation_angle_axis.angle() = M_PI / 4;
-      }
-      teleoperation_offset_pose.rot = slave_rotation_angle_axis.toRotationMatrix();
-    } else if (selected_device_type == 1) {
-      // For Omega3, we treat the device rotation as the teleoperation offset directly
-      teleoperation_offset_pose.rot = device_pose_.rot * teleoperation_omega3_recorded_pose_.rot.inverse();
+    Eigen::AngleAxisd angle_axis;
+    double angular_velocity_norm = angular_velocity_filtered.norm();
+    if (angular_velocity_norm <= k_epsilon) {
+      angle_axis.angle() = 0;
+      angle_axis.axis() = {0, 0, 1};
+    } else {
+      angle_axis.angle() = angular_velocity_norm * k_loopPeriod * 0.1 * rotational_scaling_;
+      Eigen::Vector3d axis = angular_velocity_filtered / angular_velocity_norm;
+      angle_axis.axis().x() = axis.x() * -1.0;
+      angle_axis.axis().y() = axis.y() * -1.0;
+      angle_axis.axis().z() = axis.z();
     }
+    teleoperation_offset_pose.rot = angle_axis.toRotationMatrix() * teleoperation_offset_pose.rot;
+
+    // Limit slave rotation
+    Eigen::AngleAxisd slave_rotation_angle_axis;
+    slave_rotation_angle_axis.fromRotationMatrix(teleoperation_offset_pose.rot);
+
+    if (slave_rotation_angle_axis.angle() >= M_PI / 4) {
+      slave_rotation_angle_axis.angle() = M_PI / 4;
+    }
+    teleoperation_offset_pose.rot = slave_rotation_angle_axis.toRotationMatrix();
 
     // ============================
     // Calculate the target pose
@@ -982,16 +722,9 @@ void MainWindow::RunTeleoperation()
     // ==================================
     robot_ptr_->SendCartesianMotionForce(
         target_tcp_pose, {}, {}, m_translationVelLimit, m_rotationVelLimit);
-    
-    if (selected_device_type == 0) {
-      // For SpaceMouse, we send zero force back to the device
-      device_->setForceAndTorqueAndGripperForce(
-          Eigen::Vector3d(0, 0, 0), Eigen::Vector3d(0, 0, 0), 0);
-    } else if (selected_device_type == 1) {
-      // For Omega3, we can send the detected TCP Force to the device. Moments not supported for device.
-      device_->setForceAndTorqueAndGripperForce(
-          Eigen::Vector3d(force_in_base(0), force_in_base(1), force_in_base(2)), Eigen::Vector3d(0, 0, 0), 0);
-    }
+
+    device_->setForceAndTorqueAndGripperForce(
+        Eigen::Vector3d(0, 0, 0), Eigen::Vector3d(0, 0, 0), 0);
 
     std::this_thread::sleep_for(std::chrono::milliseconds(1));
   }

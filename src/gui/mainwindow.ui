@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>590</width>
-    <height>923</height>
+    <height>848</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -228,6 +228,16 @@ QTreeView{
               <string>Robot Connection</string>
              </property>
              <layout class="QGridLayout" name="gridLayout">
+              <item row="0" column="1">
+               <widget class="QLineEdit" name="robot_sn_lineEdit">
+                <property name="inputMask">
+                 <string/>
+                </property>
+                <property name="text">
+                 <string/>
+                </property>
+               </widget>
+              </item>
               <item row="0" column="0">
                <widget class="QLabel" name="label">
                 <property name="text">
@@ -235,40 +245,10 @@ QTreeView{
                 </property>
                </widget>
               </item>
-              <item row="2" column="0" colspan="2">
+              <item row="1" column="0" colspan="2">
                <widget class="QPushButton" name="connect_rdk_button">
                 <property name="text">
                  <string>Connect</string>
-                </property>
-               </widget>
-              </item>
-              <item row="0" column="1">
-               <widget class="QLineEdit" name="robot_sn_lineEdit">
-                <property name="inputMask">
-                 <string/>
-                </property>
-                <property name="text">
-                 <string>Rizon4M-062026</string>
-                </property>
-               </widget>
-              </item>
-              <item row="1" column="1">
-               <widget class="QRadioButton" name="omega3_rbutton_selected">
-                <property name="text">
-                 <string>Omega3</string>
-                </property>
-                <property name="checked">
-                 <bool>false</bool>
-                </property>
-               </widget>
-              </item>
-              <item row="1" column="0">
-               <widget class="QRadioButton" name="spacemouse_rbutton_selected">
-                <property name="text">
-                 <string>Spacemouse</string>
-                </property>
-                <property name="checked">
-                 <bool>true</bool>
                 </property>
                </widget>
               </item>
@@ -329,51 +309,17 @@ QTreeView{
                </widget>
               </item>
               <item>
-               <widget class="QLabel" name="testlabel1">
-                <property name="text">
-                 <string>Selected Control Device:</string>
+               <spacer name="verticalSpacer_7">
+                <property name="orientation">
+                 <enum>Qt::Vertical</enum>
                 </property>
-               </widget>
-              </item>
-             </layout>
-            </widget>
-           </item>
-           <item>
-            <widget class="QGroupBox" name="groupBox">
-             <property name="sizePolicy">
-              <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
-               <horstretch>0</horstretch>
-               <verstretch>0</verstretch>
-              </sizepolicy>
-             </property>
-             <property name="title">
-              <string>Move Elbow</string>
-             </property>
-             <layout class="QHBoxLayout" name="horizontalLayout_2">
-              <item>
-               <layout class="QHBoxLayout" name="horizontalLayout">
-                <item>
-                 <widget class="QPushButton" name="set_move_elbow_1_button">
-                  <property name="text">
-                   <string>Elbow Left</string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QPushButton" name="set_move_elbow_2_button">
-                  <property name="text">
-                   <string>Elbow Centre</string>
-                  </property>
-                 </widget>
-                </item>
-                <item>
-                 <widget class="QPushButton" name="set_move_elbow_3_button">
-                  <property name="text">
-                   <string>Elbow Right</string>
-                  </property>
-                 </widget>
-                </item>
-               </layout>
+                <property name="sizeHint" stdset="0">
+                 <size>
+                  <width>20</width>
+                  <height>40</height>
+                 </size>
+                </property>
+               </spacer>
               </item>
              </layout>
             </widget>
@@ -419,85 +365,17 @@ QTreeView{
             </widget>
            </item>
            <item>
-            <widget class="QGroupBox" name="groupBox_6">
-             <property name="enabled">
-              <bool>true</bool>
+            <spacer name="verticalSpacer">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
              </property>
-             <property name="sizePolicy">
-              <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
-               <horstretch>0</horstretch>
-               <verstretch>0</verstretch>
-              </sizepolicy>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>40</height>
+              </size>
              </property>
-             <property name="title">
-              <string>Teleoperation Lock/Unlock </string>
-             </property>
-             <layout class="QGridLayout" name="gridLayout_8">
-              <item row="0" column="0">
-               <widget class="QLabel" name="label_36">
-                <property name="text">
-                 <string>Translation</string>
-                </property>
-               </widget>
-              </item>
-              <item row="1" column="0">
-               <widget class="QLabel" name="label_37">
-                <property name="text">
-                 <string>Rotation</string>
-                </property>
-               </widget>
-              </item>
-              <item row="0" column="1">
-               <widget class="QCheckBox" name="get_lockx_button">
-                <property name="text">
-                 <string>X</string>
-                </property>
-               </widget>
-              </item>
-              <item row="1" column="1">
-               <widget class="QCheckBox" name="get_lockrx_button">
-                <property name="text">
-                 <string>RX</string>
-                </property>
-               </widget>
-              </item>
-              <item row="0" column="2">
-               <widget class="QCheckBox" name="get_locky_button">
-                <property name="text">
-                 <string>Y</string>
-                </property>
-               </widget>
-              </item>
-              <item row="1" column="2">
-               <widget class="QCheckBox" name="get_lockry_button">
-                <property name="text">
-                 <string>RY</string>
-                </property>
-               </widget>
-              </item>
-              <item row="0" column="3">
-               <widget class="QCheckBox" name="get_lockz_button">
-                <property name="text">
-                 <string>Z</string>
-                </property>
-               </widget>
-              </item>
-              <item row="1" column="3">
-               <widget class="QCheckBox" name="get_lockrz_button">
-                <property name="text">
-                 <string>RZ</string>
-                </property>
-               </widget>
-              </item>
-             </layout>
-            </widget>
-           </item>
-           <item>
-            <widget class="QLabel" name="testlabel">
-             <property name="text">
-              <string>Lock Status: </string>
-             </property>
-            </widget>
+            </spacer>
            </item>
           </layout>
          </widget>
@@ -525,28 +403,7 @@ QTreeView{
                <string>Pre-set plan</string>
               </attribute>
               <layout class="QGridLayout" name="gridLayout_5">
-               <item row="0" column="1">
-                <widget class="QLineEdit" name="home_plan_name_lineEdit">
-                 <property name="text">
-                  <string>MoveCustomHome</string>
-                 </property>
-                </widget>
-               </item>
-               <item row="3" column="0">
-                <widget class="QLabel" name="label_39">
-                 <property name="text">
-                  <string>Elbow 2 plan name</string>
-                 </property>
-                </widget>
-               </item>
-               <item row="2" column="1">
-                <widget class="QLineEdit" name="elbow1_plan_name_lineEdit">
-                 <property name="text">
-                  <string>MoveElbow1</string>
-                 </property>
-                </widget>
-               </item>
-               <item row="5" column="0">
+               <item row="2" column="0">
                 <spacer name="verticalSpacer_8">
                  <property name="orientation">
                   <enum>Qt::Vertical</enum>
@@ -559,13 +416,6 @@ QTreeView{
                  </property>
                 </spacer>
                </item>
-               <item row="4" column="0">
-                <widget class="QLabel" name="label_40">
-                 <property name="text">
-                  <string>Elbow 3 plan name</string>
-                 </property>
-                </widget>
-               </item>
                <item row="0" column="0">
                 <widget class="QLabel" name="label_2">
                  <property name="text">
@@ -573,17 +423,10 @@ QTreeView{
                  </property>
                 </widget>
                </item>
-               <item row="1" column="1">
-                <widget class="QLineEdit" name="pose1_plan_name_lineEdit">
+               <item row="0" column="1">
+                <widget class="QLineEdit" name="home_plan_name_lineEdit">
                  <property name="text">
-                  <string>MovePose1</string>
-                 </property>
-                </widget>
-               </item>
-               <item row="2" column="0">
-                <widget class="QLabel" name="label_38">
-                 <property name="text">
-                  <string>Elbow 1 plan name</string>
+                  <string>MoveHome</string>
                  </property>
                 </widget>
                </item>
@@ -594,17 +437,10 @@ QTreeView{
                  </property>
                 </widget>
                </item>
-               <item row="3" column="1">
-                <widget class="QLineEdit" name="elbow2_plan_name_lineEdit">
+               <item row="1" column="1">
+                <widget class="QLineEdit" name="pose1_plan_name_lineEdit">
                  <property name="text">
-                  <string>MoveElbow2</string>
-                 </property>
-                </widget>
-               </item>
-               <item row="4" column="1">
-                <widget class="QLineEdit" name="elbow3_plan_name_lineEdit">
-                 <property name="text">
-                  <string>MoveElbow3</string>
+                  <string>MovePose1</string>
                  </property>
                 </widget>
                </item>

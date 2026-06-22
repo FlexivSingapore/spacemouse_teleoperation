@@ -11,7 +11,6 @@
 #include <thread>
 #include <QMainWindow>
 #include <QTimer>
-#include <QString>
 #include <spdlog/spdlog.h>
 
 #include <flexiv/rdk/data.hpp>
@@ -56,10 +55,6 @@ enum StateMachine
   SM_MOVEPOSE_INIT,
   SM_MOVEPOSE_RUNPLAN_WAITFORFINISH,
   SM_MOVEPOSE_EXIT,
-
-  SM_MOVEELBOW_INIT,
-  SM_MOVEELBOW_RUNPLAN_WAITFORFINISH,
-  SM_MOVEELBOW_EXIT,
 };
 
 class MainWindow : public QMainWindow
@@ -79,21 +74,6 @@ private slots:
   void on_set_move_pose_1_button_clicked();
   void on_set_freedrive_button_clicked();
   void on_set_teleoperation_button_clicked();
-
-  void on_get_lockx_button_checked();
-  void on_get_locky_button_checked();
-  void on_get_lockz_button_checked();
-  void on_get_lockrx_button_checked();
-  void on_get_lockry_button_checked();
-  void on_get_lockrz_button_checked();
-
-  void on_set_move_elbow_1_button_clicked();
-  void on_set_move_elbow_2_button_clicked();
-  void on_set_move_elbow_3_button_clicked();
-
-  void on_spacemouse_rbutton_selected();
-  void on_omega3_rbutton_selected();
-
 
 private:
   // User interface
@@ -140,9 +120,6 @@ private:
   // Teleoperation TCP pose offset
   Pose teleoperation_offset_pose;
 
-  // Teleoperation recorded pose for Omega3
-  Pose teleoperation_omega3_recorded_pose_;
-
   // Maximum and minimum offset position
   Eigen::Vector3d teleoperation_offset_max_;
   Eigen::Vector3d teleoperation_offset_min_;
@@ -167,21 +144,6 @@ private:
   // Display forces information
   int display_force_percentage_ = 0;
   double display_force_norm_ = 0;
-
-  //Lock & Unlock Translation and Rotation
-  bool lock_x = false;
-  bool lock_y = false;
-  bool lock_z = false;
-  bool lock_rx = false;
-  bool lock_ry = false;
-  bool lock_rz = false;
-  QString lock_status;
-
-  //Elbow pose
-  int elbow_config = 0;
-
-  //Device Type Selected by User
-  int selected_device_type = 0;
 
   // Thread for teleoperation
   std::unique_ptr<std::thread> thread_teleoperation_;
